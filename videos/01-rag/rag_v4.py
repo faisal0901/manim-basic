@@ -1,5 +1,5 @@
 """
-Video RAG gaya KAPUR, versi A "Kalau kamu yang bikin... #1" (revisi v3).
+Video RAG gaya KAPUR, versi A "Kalau kamu yang bikin..." (v5: tanpa nomor seri, tanpa teaser).
 
 Perubahan dari v3:
   - Kasus: AI customer service toko elektronik online. Dokumen toko 500 halaman
@@ -170,7 +170,7 @@ class RAGKalauKamuBikinV4(KapurScene):
 
     # --- 0-8 dtk ------------------------------------------------------------
     def pembuka(self):
-        self.bab("Kalau kamu yang bikin… #1")
+        self.bab("Kalau kamu yang bikin…")
         l1 = judul("Kamu mau bikin AI CS", size="h1")
         l2 = judul("buat jawab pelanggan", size="h1")
         l3 = judul("toko onlinemu.", color=KUNYIT, size="display")
@@ -501,29 +501,28 @@ class RAGKalauKamuBikinV4(KapurScene):
 
     # --- 70-80 dtk ----------------------------------------------------------
     def selamat(self):
-        self.bab("Kalau kamu yang bikin… #1")
+        self.bab("Kalau kamu yang bikin…")
         s1 = judul("Selamat.", size="display").move_to(pos(0, 4.4))
         s2 = judul("Kamu baru aja bikin", color=ABU, size="h2").next_to(s1, DOWN, buff=SP["m"])
         rag = judul("RAG", color=DAUN, size="raksasa").next_to(s2, DOWN, buff=SP["m"])
         sub = teks("Retrieval-Augmented Generation", color=ABU, size="caption").next_to(rag, DOWN, buff=SP["s"])
-        p = VGroup(pil("chunk", DAUN), pil("embedding", DAUN), pil("retrieval", DAUN)
-                   ).arrange(RIGHT, buff=0.45 * S).next_to(sub, DOWN, buff=SP["l"])
-        ar = VGroup(*[panah(p[i].get_right(), p[i + 1].get_left(), color=ABU_GELAP, buff=0.05, tebal=3)
-                      for i in range(2)])
+        ul = coret_kapur(rag, color=DAUN)
         self.play(FadeIn(s1, shift=UP * GESER), run_time=CEPAT + 0.1)
         self.play(FadeIn(s2), run_time=CEPAT)
         self.play(Write(rag), run_time=KETUK)
-        self.play(FadeIn(sub), LaggedStart(*[FadeIn(x, shift=UP * GESER) for x in p], lag_ratio=0.3),
-                  Create(ar), run_time=KETUK)
-        ul = coret_kapur(rag, color=DAUN)
-        self.play(Create(ul), run_time=CEPAT)
+        self.play(FadeIn(sub), Create(ul), run_time=KETUK)
         self.mark("13_selamat")
         self.wait(JEDA_PANJANG)
 
-        t1 = teks("Tapi kenapa token bisa semahal itu?", color=TINTA, size="body").move_to(pos(0, -3.0))
-        t2 = pil("#2  Tokenizer", JINGGA, size="body").next_to(t1, DOWN, buff=SP["m"])
-        self.play(FadeIn(t1, shift=UP * GESER), run_time=CEPAT + 0.1)
-        self.play(FadeIn(t2, scale=0.9), run_time=CEPAT)
-        self.mark("14_teaser")
+        # layar akhir dipecah dua (tanpa teaser part berikutnya)
+        self.play(FadeOut(VGroup(s1, s2, rag, sub, ul)), run_time=CEPAT)
+        lab = judul("RAG = 3 langkah", color=ABU, size="h2").move_to(pos(0, 2.6))
+        p = VGroup(pil("chunk", DAUN), pil("embedding", DAUN), pil("retrieval", DAUN)
+                   ).arrange(RIGHT, buff=0.45 * S).next_to(lab, DOWN, buff=SP["l"])
+        ar = VGroup(*[panah(p[i].get_right(), p[i + 1].get_left(), color=ABU_GELAP, buff=0.05, tebal=3)
+                      for i in range(2)])
+        self.play(FadeIn(lab), LaggedStart(*[FadeIn(x, shift=UP * GESER) for x in p], lag_ratio=0.3),
+                  Create(ar), run_time=KETUK)
+        self.mark("14_langkah")
         self.wait(JEDA_PANJANG)
         self.play(*[FadeOut(m) for m in self.mobjects], run_time=KETUK)

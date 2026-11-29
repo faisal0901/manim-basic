@@ -1,5 +1,5 @@
 """
-Video #3 Embedding, gaya A "Kalau kamu yang bikin…", design system KAPUR.
+Video Embedding (v2: tanpa nomor seri), gaya A "Kalau kamu yang bikin…", design system KAPUR.
 
 Kasus: pembeli toko online ngetik "HP murah", produk tertulis "HP harga terjangkau".
 Rantai: cocok persis -> tapi 0 hasil -> sinonim -> tapi nggak habis -> posisi di peta
@@ -133,7 +133,7 @@ class EmbeddingKalauKamuBikin(KapurScene):
 
     # 1 ----------------------------------------------------------------------
     def pembuka(self):
-        self.bab("Kalau kamu yang bikin… #3")
+        self.bab("Kalau kamu yang bikin…")
         l1 = judul("Kamu bikin", size="h1")
         l2 = judul("toko online.", color=KUNYIT, size="display")
         g = VGroup(l1, l2).arrange(DOWN, buff=SP["s"], aligned_edge=LEFT)
@@ -388,12 +388,14 @@ class EmbeddingKalauKamuBikin(KapurScene):
         ul = coret_kapur(emb, color=DAUN)
         self.play(Create(ul), FadeIn(sub), run_time=CEPAT + 0.2)
         self.wait(1.2)
-        lab = caption("dipakai di:", color=ABU)
+        # layar akhir dipecah dua: "Selamat" dulu, lalu "dipakai di" sendirian
+        self.play(FadeOut(VGroup(s1, s2, emb, ul, sub)), run_time=CEPAT)
+        lab = judul("Embedding dipakai di:", color=ABU, size="h2")
         p = VGroup(pil("RAG: cari potongan dokumen yang pas", TOSKA),
                    pil("AI ngerti maksudmu walau katanya beda", TOSKA)
                    ).arrange(DOWN, buff=SP["s"], aligned_edge=LEFT)
         VGroup(lab, p).arrange(DOWN, buff=SP["s"], aligned_edge=LEFT)
-        kiri(VGroup(lab, p), -1.6)
+        kiri(VGroup(lab, p), 2.6)
         self.play(FadeIn(lab), LaggedStart(*[FadeIn(x, shift=UP * GESER) for x in p], lag_ratio=0.4),
                   run_time=KETUK)
         self.mark("09_selamat")
