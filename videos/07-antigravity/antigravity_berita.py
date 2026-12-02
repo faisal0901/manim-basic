@@ -52,10 +52,19 @@ class AntigravityBerita(KapurScene):
         self.b01(); self.b02(); self.b03(); self.b04(); self.b05()
         self.b06(); self.b07(); self.b08(); self.b09()
 
+    DUR = dict(B_01=6, B_02=10, B_03=10, B_04=12, B_05=10, B_06=10, B_07=6, B_08=4, B_09=4)
+
     def tampil(self, nama, *mobs):
-        self.clear()
-        self.add(*mobs)
+        """Crossfade ke beat berikutnya (tanpa layar hitam), tahan sesuai naskah."""
+        g = Group(*mobs)
+        lama = self.DUR.get("B_" + nama[:2], 6)
+        if self.mobjects:
+            self.play(FadeOut(Group(*self.mobjects)), FadeIn(g, lag_ratio=0),
+                      run_time=LAMBAT * 0.6)
+        else:
+            self.play(FadeIn(g), run_time=CEPAT)
         self.mark(nama)
+        self.wait(lama)
 
     # 1. hook: tabel kemarin vs hari ini
     def b01(self):
