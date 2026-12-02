@@ -52,19 +52,20 @@ class AntigravityBerita(KapurScene):
         self.b01(); self.b02(); self.b03(); self.b04(); self.b05()
         self.b06(); self.b07(); self.b08(); self.b09()
 
-    DUR = dict(B_01=6, B_02=2, B_03=10, B_04=12, B_05=10, B_06=10, B_07=6, B_08=4, B_09=4)
+    # Panjang tiap beat = durasi kalimat suara Ahmad (take 2 Des) + 0.8 dtk ekor.
+    SEG = dict(B_01=8.04, B_02=20.15, B_03=11.91, B_04=12.62, B_05=12.04,
+               B_06=7.65, B_07=8.54, B_08=6.70, B_09=9.48)
+    EKOR = 0.8
+    XF = LAMBAT * 0.6
 
     def tampil(self, nama, *mobs):
         """Crossfade ke beat berikutnya (tanpa layar hitam), tahan sesuai naskah."""
         g = Group(*mobs)
-        lama = self.DUR.get("B_" + nama[:2], 6)
-        if self.mobjects:
-            self.play(FadeOut(Group(*self.mobjects)), FadeIn(g, lag_ratio=0),
-                      run_time=LAMBAT * 0.6)
-        else:
-            self.play(FadeIn(g), run_time=CEPAT)
+        t0 = self.renderer.time
+        print(f"[beat] {nama} {t0:.3f}", flush=True)
+        self.clear_fade(g)
         self.mark(nama)
-        self.wait(lama)
+        self.wait(max(0.1, t0 + self.SEG["B_" + nama[:2]] + self.EKOR - self.renderer.time))
 
     # 1. hook: tabel kemarin vs hari ini
     def b01(self):
@@ -144,20 +145,28 @@ class AntigravityBerita(KapurScene):
         ket.next_to(fiktif, DOWN, buff=SP["m"]).set_x(0)
         bd = badge("RESMI · FAQ Google", DAUN).next_to(ket, DOWN, buff=SP["m"])
 
+        t0 = self.renderer.time
+        print(f"[beat] 02_boleh {t0:.3f}", flush=True)
         self.clear_fade(Group(h, sub, bingkai))
-        self.play(FadeIn(u, shift=RIGHT * GESER), run_time=CEPAT + 0.3); self.wait(1.8)
-        self.play(FadeIn(c1, shift=RIGHT * GESER), FadeIn(c2), run_time=CEPAT + 0.3); self.wait(2.2)
-        self.play(FadeOut(c2), FadeIn(r1), run_time=CEPAT); self.wait(1.6)
-        self.play(FadeIn(Group(a1, a2), shift=RIGHT * GESER), run_time=CEPAT + 0.3); self.wait(1.2)
-        self.play(FadeIn(Group(ket, bd, fiktif)), run_time=CEPAT)
+        # waktu relatif awal beat, dicocokkan ke kalimat suara (suara mulai t0+0.3)
+        self.sampai(t0 + 3.4); self.play(FadeIn(u, shift=RIGHT * GESER), run_time=CEPAT + 0.3)
+        self.sampai(t0 + 7.5); self.play(FadeIn(c1, shift=RIGHT * GESER), FadeIn(c2), run_time=CEPAT + 0.3)
+        self.sampai(t0 + 13.7); self.play(FadeOut(c2), FadeIn(r1), run_time=CEPAT)
+        self.sampai(t0 + 17.0); self.play(FadeIn(Group(a1, a2), shift=RIGHT * GESER), run_time=CEPAT + 0.3)
+        self.sampai(t0 + 18.6); self.play(FadeIn(Group(ket, bd, fiktif)), run_time=CEPAT)
         self.mark("02_boleh")
-        self.wait(2)
+        self.sampai(t0 + self.SEG["B_02"] + self.EKOR)
 
     def clear_fade(self, g):
         if self.mobjects:
-            self.play(FadeOut(Group(*self.mobjects)), FadeIn(g), run_time=LAMBAT * 0.6)
+            self.play(FadeOut(Group(*self.mobjects)), FadeIn(g), run_time=self.XF)
         else:
-            self.play(FadeIn(g), run_time=CEPAT)
+            self.play(FadeIn(g), run_time=self.XF)
+
+    def sampai(self, t):
+        """Tunggu sampai detik t (absolut)."""
+        if t > self.renderer.time + 0.02:
+            self.wait(t - self.renderer.time)
 
     # 3. jalur: headless dan ACP
     def b03(self):
