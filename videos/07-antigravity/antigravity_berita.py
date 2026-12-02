@@ -91,31 +91,64 @@ class AntigravityBerita(KapurScene):
             mobs += [t, c1, c2, garis]
         self.tampil("01_hook", *mobs)
 
-    # 2. yang boleh: Claude Code menjalankan agy -p sebagai subagent (mockup terminal)
+    # 2. yang boleh: mockup terminal Claude Code yang menjalankan agy -p sebagai subagent
     def b02(self):
         h = judul_atas("Claude Code manggil Antigravity")
-        sub = teks("Antigravity jadi subagent", color=DAUN, size="body").move_to(P(0, 3.3))
-        L = LEBAR_AMAN - 0.2
-        bar = VGroup(pil("Claude Code", TOSKA, size="caption"),
-                     teks("seperti biasa", color=ABU, size="mikro")).arrange(RIGHT, buff=SP["s"])
-        u = VGroup(teks("kamu", color=LANGIT, size="caption", weight=BOLD),
-                   fit(teks("review file ini pakai Gemini", color=TINTA, size="body"), L - 1.6)).arrange(RIGHT, buff=SP["s"])
-        c = VGroup(teks("Claude Code menjalankan:", color=TOSKA, size="caption"),
-                   fit(mono('agy -p "review src/app.py"', color=KUNYIT, size="caption"), L - 0.6)).arrange(DOWN, buff=SP["xs"], aligned_edge=LEFT)
-        r = VGroup(teks("Antigravity (Gemini) mengerjakan,", color=DAUN, size="caption"),
-                   teks("hasilnya balik ke Claude Code", color=DAUN, size="caption")).arrange(DOWN, buff=SP["xs"], aligned_edge=LEFT)
-        isi = VGroup(bar, u, c, r).arrange(DOWN, buff=SP["l"], aligned_edge=LEFT)
-        fit(isi, LEBAR_AMAN - 0.9)
-        term = kartu(isi, lebar=LEBAR_AMAN, tinggi=isi.height + 1.0 * S).move_to(P(0, 0.4))
-        isi.move_to(term)
-        ket = fit(teks("jalan di terminal, seperti perintah biasa", color=ABU, size="caption"))
-        ket.move_to(P(0, -2.6))
-        bd = badge("RESMI · FAQ Google", DAUN).move_to(P(0, -3.4))
-        fiktif = teks("contoh perintah", color=ABU, size="mikro").next_to(term, DOWN, buff=SP["s"]).align_to(term, RIGHT)
-        self.clear_fade(Group(h, sub, term, bar))
-        for m in (u, c, r):
-            self.play(FadeIn(m, shift=DOWN * GESER), run_time=CEPAT + 0.3)
-            self.wait(2.2)
+        sub = teks("Antigravity jadi subagent", color=DAUN, size="body").move_to(P(0, 3.55))
+        W = LEBAR_AMAN
+        sz = "caption"
+
+        def m(s, c=TINTA, size=sz, w=BOLD if False else NORMAL):
+            return mono(s, color=c, size=size, weight=w)
+
+        # jendela terminal
+        bar_h = 0.5 * S
+        titik = VGroup(*[Circle(radius=0.07 * S, fill_color=c, fill_opacity=1, stroke_width=0)
+                         for c in (SAGA, JINGGA, DAUN)]).arrange(RIGHT, buff=0.12 * S)
+        judul_win = m("claude  ~/toko-online", ABU, "mikro")
+        # baris isi terminal
+        sambut = VGroup(m("* Claude Code", TOSKA, w=BOLD), m("  cwd: ~/toko-online", ABU, "mikro")).arrange(DOWN, buff=0.08 * S, aligned_edge=LEFT)
+        sambut_box = SurroundingRectangle(sambut, color=redup(TOSKA, 0.9), buff=0.18 * S, corner_radius=0.08 * S, stroke_width=1.5 * S)
+        sambut_g = VGroup(sambut_box, sambut)
+        u = VGroup(m(">", LANGIT, w=BOLD), m("review src/app.py pakai Gemini", LANGIT)).arrange(RIGHT, buff=0.15 * S)
+        c1 = VGroup(m("●", TOSKA), m("Bash(", TINTA), m('agy -p "review src/app.py"', KUNYIT), m(")", TINTA)).arrange(RIGHT, buff=0.06 * S)
+        c2 = VGroup(m("└", ABU), m("Running...", ABU)).arrange(RIGHT, buff=0.15 * S)
+        r1 = VGroup(m("└", ABU), m("2 bug: baris 14, 31", DAUN)).arrange(RIGHT, buff=0.15 * S)
+        a1 = VGroup(m("●", TOSKA), m("Antigravity nemu 2 bug.", TINTA)).arrange(RIGHT, buff=0.15 * S)
+        a2 = m("  Mau aku perbaiki?", TINTA)
+        isi = VGroup(sambut_g, u, c1, r1, a1, a2).arrange(DOWN, buff=0.32 * S, aligned_edge=LEFT)
+        c2.move_to(r1, aligned_edge=LEFT)          # "Running..." lalu diganti hasil
+        # kotak input di bawah
+        inp = VGroup(m(">", ABU), m("_", ABU)).arrange(RIGHT, buff=0.15 * S)
+        hint = m("? for shortcuts", ABU, "mikro")
+        lebar_isi = W - 0.7 * S
+        fit(isi, lebar_isi)
+        c2.scale(r1.height / c2.height if c2.height else 1).move_to(r1, aligned_edge=LEFT)
+        inp_box = RoundedRectangle(width=lebar_isi, height=0.55 * S, corner_radius=0.08 * S,
+                                   stroke_color=ABU_GELAP, stroke_width=1.5 * S, fill_opacity=0)
+        tinggi = bar_h + isi.height + inp_box.height + hint.height + 1.3 * S
+        win = RoundedRectangle(width=W, height=tinggi, corner_radius=0.16 * S, fill_color=PERMUKAAN,
+                               fill_opacity=1, stroke_color=ABU_GELAP, stroke_width=2 * S).move_to(P(0, 0.35))
+        bar = Rectangle(width=W, height=bar_h, fill_color=GARIS, fill_opacity=1, stroke_width=0)
+        bar.align_to(win, UP); bar.set_x(win.get_x())
+        titik.move_to(bar).align_to(win, LEFT).shift(RIGHT * 0.3 * S)
+        judul_win.move_to(bar)
+        isi.next_to(bar, DOWN, buff=0.35 * S).align_to(win, LEFT).shift(RIGHT * 0.35 * S)
+        inp_box.next_to(isi, DOWN, buff=0.35 * S).align_to(isi, LEFT)
+        inp.move_to(inp_box).align_to(inp_box, LEFT).shift(RIGHT * 0.15 * S)
+        hint.next_to(inp_box, DOWN, buff=0.1 * S).align_to(inp_box, LEFT)
+        bingkai = VGroup(win, bar, titik, judul_win, sambut_g, inp_box, inp, hint)
+
+        fiktif = teks("contoh, hasil fiktif", color=ABU, size="mikro").next_to(win, DOWN, buff=SP["s"]).align_to(win, RIGHT)
+        ket = fit(teks("Claude Code jalanin agy -p kayak perintah terminal biasa", color=ABU, size="caption"))
+        ket.next_to(fiktif, DOWN, buff=SP["m"]).set_x(0)
+        bd = badge("RESMI · FAQ Google", DAUN).next_to(ket, DOWN, buff=SP["m"])
+
+        self.clear_fade(Group(h, sub, bingkai))
+        self.play(FadeIn(u, shift=RIGHT * GESER), run_time=CEPAT + 0.3); self.wait(1.8)
+        self.play(FadeIn(c1, shift=RIGHT * GESER), FadeIn(c2), run_time=CEPAT + 0.3); self.wait(2.2)
+        self.play(FadeOut(c2), FadeIn(r1), run_time=CEPAT); self.wait(1.6)
+        self.play(FadeIn(Group(a1, a2), shift=RIGHT * GESER), run_time=CEPAT + 0.3); self.wait(1.2)
         self.play(FadeIn(Group(ket, bd, fiktif)), run_time=CEPAT)
         self.mark("02_boleh")
         self.wait(2)
