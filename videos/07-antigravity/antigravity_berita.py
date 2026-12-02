@@ -52,7 +52,7 @@ class AntigravityBerita(KapurScene):
         self.b01(); self.b02(); self.b03(); self.b04(); self.b05()
         self.b06(); self.b07(); self.b08(); self.b09()
 
-    DUR = dict(B_01=6, B_02=10, B_03=10, B_04=12, B_05=10, B_06=10, B_07=6, B_08=4, B_09=4)
+    DUR = dict(B_01=6, B_02=2, B_03=10, B_04=12, B_05=10, B_06=10, B_07=6, B_08=4, B_09=4)
 
     def tampil(self, nama, *mobs):
         """Crossfade ke beat berikutnya (tanpa layar hitam), tahan sesuai naskah."""
@@ -91,17 +91,40 @@ class AntigravityBerita(KapurScene):
             mobs += [t, c1, c2, garis]
         self.tampil("01_hook", *mobs)
 
-    # 2. yang boleh
+    # 2. yang boleh: Claude Code menjalankan agy -p sebagai subagent (mockup terminal)
     def b02(self):
-        h = judul_atas("Yang boleh: Antigravity asli")
-        a = kartu(teks("Claude Code\nCodex", color=LANGIT, size="body"), aksen=LANGIT, lebar=3.3 * S, tinggi=1.7 * S).move_to(P(-2.3, 1.8))
-        b = kartu(teks("Antigravity\nasli", color=TOSKA, size="body"), aksen=TOSKA, lebar=3.3 * S, tinggi=1.7 * S).move_to(P(2.0, 1.8))
-        p = panah(a.get_right(), b.get_left(), color=DAUN)
-        cmd = kartu(mono("agy -p \"...\"", color=KUNYIT, size="h2"), lebar=6.5 * S).move_to(P(0, -0.4))
-        syarat = teks("tidak dimodifikasi · lewat antarmuka resmi", color=ABU, size="caption").move_to(P(0, -1.9))
-        sub = teks("dipanggil sebagai tool / subagent", color=DAUN, size="body").move_to(P(0, 3.3))
-        bd = badge("RESMI · FAQ Google", DAUN).move_to(P(0, -3.0))
-        self.tampil("02_boleh", h, sub, a, b, p, cmd, syarat, bd)
+        h = judul_atas("Claude Code manggil Antigravity")
+        sub = teks("Antigravity jadi subagent", color=DAUN, size="body").move_to(P(0, 3.3))
+        L = LEBAR_AMAN - 0.2
+        bar = VGroup(pil("Claude Code", TOSKA, size="caption"),
+                     teks("seperti biasa", color=ABU, size="mikro")).arrange(RIGHT, buff=SP["s"])
+        u = VGroup(teks("kamu", color=LANGIT, size="caption", weight=BOLD),
+                   fit(teks("review file ini pakai Gemini", color=TINTA, size="body"), L - 1.6)).arrange(RIGHT, buff=SP["s"])
+        c = VGroup(teks("Claude Code menjalankan:", color=TOSKA, size="caption"),
+                   fit(mono('agy -p "review src/app.py"', color=KUNYIT, size="caption"), L - 0.6)).arrange(DOWN, buff=SP["xs"], aligned_edge=LEFT)
+        r = VGroup(teks("Antigravity (Gemini) mengerjakan,", color=DAUN, size="caption"),
+                   teks("hasilnya balik ke Claude Code", color=DAUN, size="caption")).arrange(DOWN, buff=SP["xs"], aligned_edge=LEFT)
+        isi = VGroup(bar, u, c, r).arrange(DOWN, buff=SP["l"], aligned_edge=LEFT)
+        fit(isi, LEBAR_AMAN - 0.9)
+        term = kartu(isi, lebar=LEBAR_AMAN, tinggi=isi.height + 1.0 * S).move_to(P(0, 0.4))
+        isi.move_to(term)
+        ket = fit(teks("jalan di terminal, seperti perintah biasa", color=ABU, size="caption"))
+        ket.move_to(P(0, -2.6))
+        bd = badge("RESMI · FAQ Google", DAUN).move_to(P(0, -3.4))
+        fiktif = teks("contoh perintah", color=ABU, size="mikro").next_to(term, DOWN, buff=SP["s"]).align_to(term, RIGHT)
+        self.clear_fade(Group(h, sub, term, bar))
+        for m in (u, c, r):
+            self.play(FadeIn(m, shift=DOWN * GESER), run_time=CEPAT + 0.3)
+            self.wait(2.2)
+        self.play(FadeIn(Group(ket, bd, fiktif)), run_time=CEPAT)
+        self.mark("02_boleh")
+        self.wait(2)
+
+    def clear_fade(self, g):
+        if self.mobjects:
+            self.play(FadeOut(Group(*self.mobjects)), FadeIn(g), run_time=LAMBAT * 0.6)
+        else:
+            self.play(FadeIn(g), run_time=CEPAT)
 
     # 3. jalur: headless dan ACP
     def b03(self):
